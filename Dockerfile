@@ -1,4 +1,4 @@
-FROM golang:1.26.4-alpine3.24
+FROM golang:1.27.4-alpine3.24
 
 COPY . $GOPATH/src/github.com/kakakikikeke/memo
 WORKDIR $GOPATH/src/github.com/kakakikikeke/memo
