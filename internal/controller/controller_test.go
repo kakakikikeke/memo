@@ -1,6 +1,7 @@
 package controller_test
 
 import (
+	"bytes"
 	stdctx "context"
 	"errors"
 	"net/http"
@@ -12,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/beego/beego/v2/server/web"
 	beegocontext "github.com/beego/beego/v2/server/web/context"
 	basectrl "github.com/kakakikikeke/memo/internal/controller"
 	textctrl "github.com/kakakikikeke/memo/internal/controller/text"
@@ -146,6 +148,44 @@ func TestTextTemplateDoesNotUseStr2HTML(t *testing.T) {
 	body, err := os.ReadFile(tplPath)
 	assert.NoError(t, err)
 	assert.NotContains(t, string(body), "str2html")
+}
+
+func TestSharedPageTemplatesRender(t *testing.T) {
+	web.AddFuncMap("is_first", basectrl.IsFirst)
+	web.AddFuncMap("is_end", basectrl.IsEnd)
+	web.AddFuncMap("get_file_name", basectrl.GetFileName)
+	web.AddFuncMap("get_content", basectrl.GetContent)
+
+	viewsPath, err := filepath.Abs(filepath.Join("..", "..", "views"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := web.AddViewPath(viewsPath); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, page := range []struct {
+		name    string
+		clearID string
+	}{
+		{name: "text.tpl", clearID: "clear"},
+		{name: "file.tpl", clearID: "clear_file"},
+		{name: "image.tpl", clearID: "clear_img"},
+	} {
+		t.Run(page.name, func(t *testing.T) {
+			var body bytes.Buffer
+			err := web.ExecuteViewPathTemplate(&body, page.name, viewsPath, map[string]interface{}{
+				"isLogin": true,
+				"name":    "testuser",
+				"memos":   []string{},
+				"files":   []string{},
+				"images":  []string{},
+			})
+			assert.NoError(t, err)
+			assert.Contains(t, body.String(), "Logout (testuser)")
+			assert.Contains(t, body.String(), `id="`+page.clearID+`"`)
+		})
+	}
 }
 
 func TestScriptsTemplateInjectsCSRFHeader(t *testing.T) {
