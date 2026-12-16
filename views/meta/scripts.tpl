@@ -68,9 +68,19 @@ $.ajaxPrefilter(function(options, originalOptions) {
 // for all
 $(document).ready(function() {
   $('#value,#values').val("");
-  $(".navbar-burger").click(function() {
-    $(".navbar-burger").toggleClass("is-active");
-    $(".navbar-menu").toggleClass("is-active");
+  $(".navbar-burger").on("click", function() {
+    var burger = $(this);
+    var menu = $("#" + burger.attr("data-target"));
+    var isActive = !menu.hasClass("is-active");
+    burger.toggleClass("is-active", isActive);
+    burger.attr("aria-expanded", String(isActive));
+    menu.toggleClass("is-active", isActive);
+  });
+  $(".navbar-menu a").on("click", function() {
+    var menu = $(this).closest(".navbar-menu");
+    var burger = $('.navbar-burger[data-target="' + menu.attr("id") + '"]');
+    menu.removeClass("is-active");
+    burger.removeClass("is-active").attr("aria-expanded", "false");
   });
 });
 

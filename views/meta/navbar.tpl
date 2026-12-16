@@ -1,12 +1,12 @@
 <div class="hero-head">
   <nav class="navbar" role="navigation" aria-label="main navigation">
     <div class="navbar-brand">
-      <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="memo-navbar">
+      <button type="button" class="navbar-burger" aria-label="Toggle navigation" aria-expanded="false" aria-controls="memo-navbar" data-target="memo-navbar">
         <span aria-hidden="true"></span>
         <span aria-hidden="true"></span>
         <span aria-hidden="true"></span>
         <span aria-hidden="true"></span>
-      </a>
+      </button>
     </div>
     <div id="memo-navbar" class="navbar-menu">
       <div class="navbar-start">
